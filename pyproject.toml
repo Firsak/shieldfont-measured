@@ -1,0 +1,25 @@
+[project]
+name = "shieldfont"
+version = "1.0.0"
+description = "A font that lies to scrapers, and the 14 lines that undo it."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # Pinned EXACTLY. The Option-B refutation (FeatureLibError at n=1,500) is
+    # version-specific; floating fontTools would silently invalidate the
+    # measurement the post is built on.
+    "fonttools==4.63.0",
+    "uharfbuzz==0.56.0",
+    "brotli==1.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==8.4.2",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

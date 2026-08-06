@@ -1,0 +1,15 @@
+.git/
+.venv/
+.omc/
+__pycache__/
+*.pyc
+.pytest_cache/
+tools/
+tests/
+data/
+vendor/
+content/
+docs/
+media/
+build/
+*.egg-info/

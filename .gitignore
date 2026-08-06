@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+build/
+*.egg-info/
+.pytest_cache/
+.omc/
+
+# Authoring notes and planning material. Not part of the project.
+content/
+docs/DECISIONS.md
+
+# Rendered promotional imagery. Not part of the project.
+media/
