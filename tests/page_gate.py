@@ -68,6 +68,17 @@ function grab(){
     strayControls: d.querySelectorAll('#view-toggle, #reveal-real').length,
     copyLabel: copyBtn ? copyBtn.textContent.trim() : null,
     tabbables: d.querySelectorAll('button, textarea, a[href]').length,
+    // Both panes must be set in the SAME typeface, or identical font-size
+    // renders at visibly different sizes. system-ui measured ~9% wider than the
+    // mask font's typeface at 200px, which is what made the panes look
+    // mismatched after everything else already agreed.
+    fontWidthDelta: (function(){
+      function w(fam){ var e=d.createElement('span');
+        e.style.cssText='position:absolute;left:-9999px;font-size:200px;font-family:'+fam;
+        e.textContent='Hamburgefonstiv'; d.body.appendChild(e);
+        var x=e.getBoundingClientRect().width; e.remove(); return x; }
+      return Math.round(Math.abs(w('"ShieldFont Demo Sans"') - w('"ShieldFont Plain Sans"')));
+    })(),
     // the two panes are a comparison; if they do not start level and end level
     // the eye reads them as different kinds of thing. `.card + .card` once put
     // 1rem on the right-hand grid item and pushed it 16px down and 16px short.
@@ -204,6 +215,7 @@ def main() -> int:
         check("no view-toggle / reveal button", r.get("strayControls"), 0)
         check("copy is the only demo control", r.get("copyLabel"), "Copy the panel text")
         check("panes start and end level", r.get("paneMisalignment"), 0)
+        check("both panes share one typeface", r.get("fontWidthDelta"), 0)
         check("focusable controls present", r["tabbables"] >= 5, True)
 
         s = RESULTS.get(f"sabotaged:{engine}")

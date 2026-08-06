@@ -516,6 +516,19 @@ def main() -> int:
 
     base_bytes = baseline_for("ShieldFont Baseline Sans", BUILD / "baseline.woff2")
 
+    # The SAME typeface, subset identically, with no mask -- shipped so the demo
+    # page can set its "what a scraper reads" pane in it. Both panes then differ
+    # by exactly one thing, the substitution. Setting that pane in system-ui
+    # instead made it read ~9% wider at the same font-size (measured: the string
+    # "Hamburgefonstiv" is 1512px in this typeface and 1645px in system-ui at
+    # 200px), so the two panes looked like different sizes.
+    #
+    # A plain font rather than the mask font with ligatures disabled: if a
+    # browser ignored that CSS the pane would silently render the decoys as the
+    # real words, which is the exact failure class this project keeps finding.
+    # This font CANNOT substitute -- it has no mask to switch off.
+    plain_bytes = baseline_for("ShieldFont Plain Sans", ASSETS / "shieldfont-plain.woff2")
+
     # WHAT THE TECHNIQUE COSTS, isolated. Same source, same subset options, and
     # NO rename on either side, so the only difference between this baseline and
     # the un-renamed fonts below is the mechanism itself.
@@ -597,6 +610,7 @@ def main() -> int:
         "post_format": demo["post"].formatType,
         "glyph_names_stripped": demo["post"].formatType == 3.0,
         "baseline_subset_woff2": base_bytes,
+        "plain_shipped_woff2": plain_bytes,
         "demo_ttf": ttf_bytes,
         "demo_woff2": demo_bytes,
         "cmap_woff2": cmap_bytes,

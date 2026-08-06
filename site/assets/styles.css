@@ -142,6 +142,14 @@ button[aria-pressed="true"] { background: var(--info-fill); border-color: var(--
      text, not sit on invisible text waiting for a lie to load. */
   font-display: swap;
 }
+/* The same typeface as the mask font, with no mask in it. The scraper pane is
+   set in this so both panes share metrics exactly; system-ui rendered ~9% wider
+   at the same font-size and the panes looked like different sizes. */
+@font-face {
+  font-family: "ShieldFont Plain Sans";
+  src: url("./shieldfont-plain.woff2") format("woff2");
+  font-display: swap;
+}
 @font-face {
   font-family: "ShieldFont Cmap Sans";
   src: url("./shieldfont-cmap.woff2") format("woff2");
@@ -176,8 +184,9 @@ article#masked.raw {
   font-feature-settings: "liga" 0;
 }
 
-/* Fail-closed: real text, ordinary font, no mask. */
-article#masked.is-failed { font-family: var(--sans); }
+/* Fail-closed: real text, same typeface, no mask -- so swapping in the truth
+   does not also change the type and reflow the panel. */
+article#masked.is-failed { font-family: "ShieldFont Plain Sans", var(--sans); }
 
 #probe {
   /* Off-screen, NOT display:none. getBoundingClientRect() returns 0 for a
@@ -202,13 +211,13 @@ article#masked.is-failed { font-family: var(--sans); }
    reader can compare any paragraph against its neighbour without scrolling one
    of them.
 
-   The ONE thing deliberately not matched is font-family. The left pane is set
-   in "ShieldFont Demo Sans"; this pane must NOT be, or the decoys would be
-   drawn through the mask and render as the real words -- the pane would show
-   the truth while claiming to show what a scraper reads, and the section would
-   quietly argue the opposite of what it says. */
+   Set in the SAME typeface as the left pane, minus the mask, so the two share
+   x-height and advance widths and read as one size. It must not be set in
+   "ShieldFont Demo Sans" itself: the decoys would be drawn through the mask and
+   render as the real words, and the pane would show the truth while claiming to
+   show what a scraper reads. "ShieldFont Plain Sans" has no mask to fire. */
 .scraped {
-  font-family: var(--sans);
+  font-family: "ShieldFont Plain Sans", var(--sans);
   font-size: 1.1rem;
   line-height: 1.65;
   color: var(--body);
