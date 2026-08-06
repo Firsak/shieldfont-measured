@@ -67,7 +67,18 @@ function grab(){
     // because re-adding the toggle makes both panes identical
     strayControls: d.querySelectorAll('#view-toggle, #reveal-real').length,
     copyLabel: copyBtn ? copyBtn.textContent.trim() : null,
-    tabbables: d.querySelectorAll('button, textarea, a[href]').length
+    tabbables: d.querySelectorAll('button, textarea, a[href]').length,
+    // the two panes are a comparison; if they do not start level and end level
+    // the eye reads them as different kinds of thing. `.card + .card` once put
+    // 1rem on the right-hand grid item and pushed it 16px down and 16px short.
+    paneMisalignment: (function(){
+      var c = d.querySelectorAll('.split > .card'), worst = 0;
+      for (var i = 0; i + 1 < c.length; i += 2) {
+        var a = c[i].getBoundingClientRect(), b = c[i+1].getBoundingClientRect();
+        worst = Math.max(worst, Math.abs(b.top - a.top), Math.abs(b.height - a.height));
+      }
+      return Math.round(worst);
+    })()
   };
   return o;
 }
@@ -192,6 +203,7 @@ def main() -> int:
         check("real text stays hidden while the mask holds", r["realHidden"], True)
         check("no view-toggle / reveal button", r.get("strayControls"), 0)
         check("copy is the only demo control", r.get("copyLabel"), "Copy the panel text")
+        check("panes start and end level", r.get("paneMisalignment"), 0)
         check("focusable controls present", r["tabbables"] >= 5, True)
 
         s = RESULTS.get(f"sabotaged:{engine}")

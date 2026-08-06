@@ -97,7 +97,13 @@ section + section { border-top: 1px solid var(--divider); margin-top: 3rem; }
   border-radius: var(--r-lg);
   padding: 1.4rem 1.5rem;
 }
+/* Gap between cards STACKED one after another. Scoped away from .split, where
+   the cards sit side by side in a grid: `+` still matches the second grid item,
+   so the right-hand card was pushed down 1rem and left 1rem shorter than the
+   one beside it. Measured on the deployed page: left top=840 h=808, right
+   top=856 h=792. The grid's own `gap` already spaces those. */
 .card + .card { margin-top: 1rem; }
+.split > .card + .card { margin-top: 0; }
 
 .note { border-radius: var(--r-md); border: 1px solid var(--stroke); padding: 1rem 1.15rem; }
 .note.bad  { border-color: var(--bad-stroke);  background: var(--bad-fill);  }
