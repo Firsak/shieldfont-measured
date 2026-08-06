@@ -189,15 +189,24 @@ article#masked.is-failed { font-family: var(--sans); }
   white-space: pre;
 }
 
+/* Matched to the left pane so the two read as the same document rendered two
+   ways, which is the whole point of putting them side by side. Same size,
+   leading and colour; no scroll cap, so the panes end up the same height and a
+   reader can compare any paragraph against its neighbour without scrolling one
+   of them.
+
+   The ONE thing deliberately not matched is font-family. The left pane is set
+   in "ShieldFont Demo Sans"; this pane must NOT be, or the decoys would be
+   drawn through the mask and render as the real words -- the pane would show
+   the truth while claiming to show what a scraper reads, and the section would
+   quietly argue the opposite of what it says. */
 .scraped {
-  font-family: var(--mono);
-  font-size: .88rem;
-  line-height: 1.5;
+  font-family: var(--sans);
+  font-size: 1.1rem;
+  line-height: 1.65;
   white-space: pre-wrap;
-  color: var(--bad-text);
+  color: var(--body);
   margin: 0;
-  max-height: 22rem;
-  overflow-y: auto;
 }
 
 .sample {

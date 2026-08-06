@@ -1,4 +1,4 @@
-/* ShieldFont demo — fail-closed loader, live scraper pane, view toggle.
+/* ShieldFont demo — fail-closed loader and live scraper pane.
  *
  * The load-bearing part is checkMask(). Awaiting document.fonts.load() is NOT
  * enough and the browser gate proves it: at letter-spacing 1px the font loads
@@ -144,25 +144,15 @@
     });
   }
 
-  /* ---- view toggle: labelled by meaning, not by CSS property ---- */
-  var toggle = document.getElementById("view-toggle");
-  if (toggle) {
-    toggle.addEventListener("click", function () {
-      var raw = article.classList.toggle("raw");
-      toggle.setAttribute("aria-pressed", raw ? "true" : "false");
-      toggle.textContent = raw ? "Show what you see" : "Show what the machine gets";
-    });
-  }
+  /* The view toggle and the reveal button were removed. The toggle switched the
+     left pane to the decoys, which made it identical to the right pane and left
+     the section demonstrating nothing. The reveal button duplicated the left
+     pane whenever the font was working.
 
-  /* ---- reveal the real text for everyone, not only for screen readers ---- */
-  var reveal = document.getElementById("reveal-real");
-  if (reveal && realBox) {
-    reveal.addEventListener("click", function () {
-      var shown = realBox.classList.toggle("revealed");
-      reveal.setAttribute("aria-pressed", shown ? "true" : "false");
-      reveal.textContent = shown ? "Hide the real text" : "Show the real text";
-    });
-  }
+     #real-text and its .revealed class STAY. Nothing user-facing toggles them
+     now, but fail() below swaps the real text in when the mask cannot be
+     verified, and <noscript> shows it when scripting is off. Removing them
+     would break failing closed. */
 
   /* ---- copy helper: writes exactly what a selection would copy ---- */
   var copyBtn = document.getElementById("copy-sample");

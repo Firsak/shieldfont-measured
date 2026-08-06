@@ -49,9 +49,8 @@ function grab(){
   var art = d.getElementById('masked');
   var status = d.getElementById('mask-status');
   var probe = d.getElementById('probe');
-  var toggle = d.getElementById('view-toggle');
-  var reveal = d.getElementById('reveal-real');
   var realBox = d.getElementById('real-text');
+  var copyBtn = d.getElementById('copy-sample');
   var pw = probe ? probe.getBoundingClientRect().width : 0;
   var o = {
     ready: panel ? panel.className.indexOf('is-ready') >= 0 : null,
@@ -63,16 +62,13 @@ function grab(){
     probePx: pw,
     probeUnits: Math.round(pw * 2048 / 100),
     articleCount: d.getElementsByTagName('article').length,
-    toggleLabel: toggle ? toggle.textContent.trim() : null,
-    revealPressed: reveal ? reveal.getAttribute('aria-pressed') : null,
     realHidden: realBox ? realBox.className.indexOf('revealed') < 0 : null,
+    // the view toggle and reveal button were removed; assert they stay gone,
+    // because re-adding the toggle makes both panes identical
+    strayControls: d.querySelectorAll('#view-toggle, #reveal-real').length,
+    copyLabel: copyBtn ? copyBtn.textContent.trim() : null,
     tabbables: d.querySelectorAll('button, textarea, a[href]').length
   };
-  // exercise the toggle and the reveal button the way a keyboard user would
-  if (toggle) { toggle.click(); o.rawAfterToggle = art.className.indexOf('raw') >= 0;
-                o.toggleLabel2 = toggle.textContent.trim(); toggle.click(); }
-  if (reveal) { reveal.click(); o.revealedAfterClick = realBox.className.indexOf('revealed') >= 0;
-                o.revealPressed2 = reveal.getAttribute('aria-pressed'); }
   return o;
 }
 addEventListener('load', function(){
@@ -193,11 +189,9 @@ def main() -> int:
         check("scraper pane == decoy text", " ".join((r["scraped"] or "").split()), decoy)
         check("probe measured non-zero", r["probePx"] > 0, True)
         check("probe within 24u of 3413", abs(r["probeUnits"] - 3413) <= 24, True)
-        check("toggle adds the raw class", r.get("rawAfterToggle"), True)
-        check("toggle relabels by meaning", r.get("toggleLabel2"), "Show what you see")
-        check("real text starts hidden", r["realHidden"], True)
-        check("reveal button shows it", r.get("revealedAfterClick"), True)
-        check("reveal button reports pressed", r.get("revealPressed2"), "true")
+        check("real text stays hidden while the mask holds", r["realHidden"], True)
+        check("no view-toggle / reveal button", r.get("strayControls"), 0)
+        check("copy is the only demo control", r.get("copyLabel"), "Copy the panel text")
         check("focusable controls present", r["tabbables"] >= 5, True)
 
         s = RESULTS.get(f"sabotaged:{engine}")
