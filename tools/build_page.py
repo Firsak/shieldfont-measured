@@ -61,6 +61,19 @@ PROBE_MASKED_U = 3413
 PROBE_UNMASKED_U = 2390
 
 
+def asset_hash(rel: str) -> str:
+    """Content hash for a served asset, used as a cache-busting query string.
+
+    /assets/ is served with max-age=3600. Without this, a deploy that changes
+    styles.css or demo.js ships new HTML against an hour-old stylesheet: the
+    page renders with the previous layout and looks broken for an hour. That
+    happened once already. The hash changes only when the file does, so caching
+    still works and a changed file is fetched immediately.
+    """
+    import hashlib
+    return hashlib.sha256((ROOT / "site" / rel).read_bytes()).hexdigest()[:10]
+
+
 def gate_facts() -> dict[str, str]:
     """Read the browser gate's own report rather than retyping its numbers.
 
@@ -189,6 +202,8 @@ def main() -> int:
         # phrasing -- the denominator is itself below the noise floor.
         "RATIO": "about an order of magnitude",
         "SHIP_TTF": f"{43948:,}",
+        "CSS_HASH": asset_hash("assets/styles.css"),
+        "JS_HASH": asset_hash("assets/demo.js"),
         **gate_facts(),
         "VIEW_SOURCE": view_source,
     }
