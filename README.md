@@ -102,8 +102,23 @@ docker run --rm -p 8080:80 shieldfont
 ```
 
 `nginx.conf` declares `font/woff2` explicitly and caches `/assets/` for an hour.
-Built for Coolify on a VPS. The image serves `site/` only; run `make build`
-first, because the fonts are build outputs.
+The image serves `site/` only; run `make build` first, because the fonts are
+build outputs.
+
+It is designed to sit behind a reverse proxy under a **path prefix**, and it
+does not care whether the proxy strips that prefix. Traefik forwards it intact
+by default; Caddy's `handle_path` strips it. `nginx.conf` rewrites the prefix
+away and re-enters location matching, so both arrive at the same place and the
+page's relative asset paths resolve either way. Both cases are tested:
+
+```sh
+docker run --rm -p 8080:80 shieldfont
+curl -o /dev/null -w '%{http_code}\n' localhost:8080/assets/styles.css
+curl -o /dev/null -w '%{http_code}\n' localhost:8080/shadowfont/assets/styles.css
+```
+
+Change the prefix by editing the two `location` blocks at the foot of
+`nginx.conf`.
 
 ## What is in here
 
