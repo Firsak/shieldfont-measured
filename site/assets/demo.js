@@ -28,7 +28,32 @@
      gets swapped back to the truth. */
   var DECOY_TEXT = article.textContent.replace(/\s+/g, " ").trim();
 
-  pane.textContent = DECOY_TEXT;
+  /* Mirror the article's paragraph structure instead of flattening it into one
+     block. This is not decoration: article.textContent really does carry the
+     breaks, so a scraper reading it gets paragraphs too. Collapsing them made
+     the pane both uglier than the pane beside it and less accurate about what
+     is actually taken away. Whitespace inside each paragraph is still collapsed,
+     because that part a parser genuinely would normalise. */
+  var srcParas = article.querySelectorAll("p");
+  if (srcParas.length) {
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < srcParas.length; i++) {
+      var q = document.createElement("p");
+      q.textContent = srcParas[i].textContent.replace(/\s+/g, " ").trim();
+      frag.appendChild(q);
+      /* Adjacent <p> elements concatenate with NOTHING between them in
+         textContent, so the pane read "...feels like.Every art..." and anyone
+         copying out of it lost every sentence break. A newline text node costs
+         no layout and restores the separator. The page gate compares this pane
+         against the served decoy text and catches the regression. */
+      frag.appendChild(document.createTextNode("\n"));
+    }
+    pane.textContent = "";
+    pane.appendChild(frag);
+  } else {
+    pane.textContent = DECOY_TEXT;
+  }
+
   var counter = document.getElementById("scraped-count");
   if (counter) { counter.textContent = String(DECOY_TEXT.length); }
 

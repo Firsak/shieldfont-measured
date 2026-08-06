@@ -162,8 +162,9 @@ article#masked {
 }
 article#masked p:last-child { margin-bottom: 0; }
 
-/* The toggle's "what the machine gets" state. Named for what it means; the two
-   properties below are the mechanism, not the label. */
+/* Left over from the removed view toggle. Nothing sets .raw any more; fail()
+   still clears it defensively, and the rule is kept so that clearing it means
+   something if the class is ever reintroduced. */
 article#masked.raw {
   font-variant-ligatures: none;
   font-feature-settings: "liga" 0;
@@ -204,10 +205,13 @@ article#masked.is-failed { font-family: var(--sans); }
   font-family: var(--sans);
   font-size: 1.1rem;
   line-height: 1.65;
-  white-space: pre-wrap;
   color: var(--body);
   margin: 0;
 }
+/* Paragraph rhythm identical to the left pane, so the two read as one document
+   rendered twice rather than as two different kinds of thing. */
+.scraped p { margin: 0 0 1rem; }
+.scraped p:last-child { margin-bottom: 0; }
 
 .sample {
   font-size: 1.35rem;
